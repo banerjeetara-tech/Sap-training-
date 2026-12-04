@@ -1488,7 +1488,17 @@ function renderSub(which){
 }
 
 /* ---------- dispatch ---------- */
+/* Editors (add / edit / step / query / to-do / section / video / Excel boxes) belong to the screen they were opened on.
+   Every way of changing screen (nav bar, search result, long-press menu, moving a work item) goes through render(),
+   so render() closes them whenever the screen (tab + sub) is different from the last one drawn. */
+let _lastView = null;
+function closeEditors(){
+  addOpen = null; editOpen = null; stepEdit = null; xlOpen = null; myvidAdd = null; todoEdit = null; secEdit = null; qEditId = null;
+}
 function render(opts){
+  const view = tab + '|' + sub;
+  if(_lastView !== null && view !== _lastView) closeEditors();
+  _lastView = view;
   const keepY = window.scrollY;
   if(tab==='cal') renderCal();
   else if(tab==='more') renderMore();
@@ -1520,7 +1530,7 @@ function render(opts){
 /* ---------- events ---------- */
 document.getElementById('nav').addEventListener('click', e=>{
   const b = e.target.closest('button'); if(!b) return;
-  tab = b.dataset.t; sub = null; addOpen = null; editOpen = null; xlOpen = null; myvidAdd = null; todoEdit = null; secEdit = null; picFolder = null; render(); window.scrollTo(0,0);
+  tab = b.dataset.t; sub = null; closeEditors(); picFolder = null; render(); window.scrollTo(0,0);
 });
 document.getElementById('q').addEventListener('input', e=>{
   query = e.target.value.trim().toLowerCase(); render();
@@ -3286,6 +3296,7 @@ app.addEventListener('click', function(e){
 
 /* ===== v2026-09-24-E · always opens straight into the viewer, no "share via" chooser ===== */
 APP_VERSION = 'v2026-09-24-E · always-open, no chooser';
+APP_VERSION = 'v2026-12-05-A · editors close when you change screen';
 /* navigator.share() always pops the "which app?" chooser — that's the iOS
    share sheet doing its job, not a bug, but it's not what Tara wants for the
    everyday View/Open tap. Instead, hand the blob straight to the browser with
